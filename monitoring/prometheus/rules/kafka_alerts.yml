@@ -1,0 +1,33 @@
+groups:
+  - name: kafka_alerts
+    rules:
+
+      # Consumer lag élevé (> 10 000 messages en retard)
+      - alert: KafkaConsumerGroupLagHigh
+        expr: kafka_consumergroup_lag > 10000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Consumer group lag élevé"
+          description: "Le groupe {{ $labels.consumergroup }} a un lag de {{ $value }} sur le topic {{ $labels.topic }}"
+
+      # Broker down
+      - alert: KafkaBrokerDown
+        expr: kafka_brokers < 3
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Broker Kafka manquant"
+          description: "Seulement {{ $value }} broker(s) actifs sur 3 attendus"
+
+      # Topic sans réplica actif
+      - alert: KafkaUnderReplicatedPartitions
+        expr: kafka_topic_partition_under_replicated_partition > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Partitions sous-répliquées"
+          description: "{{ $value }} partition(s) sous-répliquée(s) sur le topic {{ $labels.topic }}"
